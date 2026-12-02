@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos en tienda | Empanadas ED</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="{% url 'gestion_admin:admin_panel' %}" class="logo-button" aria-label="Volver al panel">
+                <img class="logo-image" src="{% static 'ed.jpeg' %}" alt="Logo de Empanadas ED">
+            </a>
+            <h1 class="brand-title">Pedidos en tienda</h1>
+            <nav class="site-nav">
+                <a href="{% url 'gestion_admin:admin_panel' %}">Panel</a>
+                <a href="{% url 'gestion_admin:logout' %}">Cerrar sesión</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container" style="max-width: 1200px; margin: 30px auto; padding: 0 20px;">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <h2>Pagos físicos y pedidos pendientes</h2>
+        {% if pedidos %}
+            <div style="overflow-x: auto; background: #fff; border-radius: 12px; padding: 16px;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left; padding: 10px;">Pedido</th>
+                            <th style="text-align: left; padding: 10px;">Cliente / WhatsApp</th>
+                            <th style="text-align: left; padding: 10px;">Pago</th>
+                            <th style="text-align: left; padding: 10px;">Productos</th>
+                            <th style="text-align: right; padding: 10px;">Total</th>
+                            <th style="text-align: left; padding: 10px;">Estado</th>
+                            <th style="text-align: left; padding: 10px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pedido in pedidos %}
+                            <tr style="border-top: 1px solid #eee; vertical-align: top;">
+                                <td style="padding: 10px;">#{{ pedido.pk }}<br>{{ pedido.creado|date:"d/m/Y H:i" }}</td>
+                                <td style="padding: 10px;">
+                                    {% if pedido.usuario %}{{ pedido.usuario.get_username }}{% else %}Invitado{% endif %}
+                                    <br>{{ pedido.telefono_whatsapp }}
+                                </td>
+                                <td style="padding: 10px;">{{ pedido.get_metodo_pago_display }}</td>
+                                <td style="padding: 10px;">
+                                    <ul>
+                                        {% for item in pedido.items.all %}
+                                            <li>{{ item.cantidad }} × {{ item.nombre_producto }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </td>
+                                <td style="padding: 10px; text-align: right;">${{ pedido.total|floatformat:0 }} COP</td>
+                                <td style="padding: 10px;">{{ pedido.get_estado_display }}</td>
+                                <td style="padding: 10px;">
+                                    {% if pedido.estado == "pendiente" %}
+                                        <form method="post" action="{% url 'gestion_admin:confirmar_pago_tienda' pedido.pk %}">
+                                            {% csrf_token %}
+                                            <button class="btn btn-primary" type="submit">Confirmar pago</button>
+                                        </form>
+                                        <form method="post" action="{% url 'gestion_admin:cancelar_pedido_tienda' pedido.pk %}" style="margin-top: 8px;">
+                                            {% csrf_token %}
+                                            <button class="btn btn-secondary" type="submit">Cancelar pedido</button>
+                                        </form>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No hay pedidos con pago en tienda todavía.</p>
+        {% endif %}
+        <p><a class="text-link" href="{% url 'gestion_admin:admin_panel' %}">Volver al panel</a></p>
+    </main>
+</body>
+</html>

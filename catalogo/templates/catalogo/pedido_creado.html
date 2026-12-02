@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido recibido | Empanadas ED</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="{% url 'home' %}" class="logo-button" aria-label="Volver al inicio">
+                <img class="logo-image" src="{% static 'ed.jpeg' %}" alt="Logo de Empanadas ED">
+            </a>
+            <h1 class="brand-title">Pedido recibido</h1>
+        </div>
+    </header>
+    <main>
+        <section class="auth-shell">
+            <div class="auth-card">
+                <h2>Pedido #{{ pedido.pk }}</h2>
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                {% if payment_notice %}
+                    <div class="message {% if pedido.estado == 'pagado' %}success{% else %}error{% endif %}">
+                        {{ payment_notice }}
+                    </div>
+                {% endif %}
+                <p>Registramos tu pedido por <strong>${{ pedido.total|floatformat:0 }}</strong>.</p>
+                <p>Estado: <strong>{{ pedido.get_estado_display }}</strong>.</p>
+                <p>Forma de pago: <strong>{{ pedido.get_metodo_pago_display }}</strong>.</p>
+                {% if pedido.estado == "pendiente" %}
+                    <p>El pedido está pendiente de confirmación del pago.</p>
+                {% endif %}
+                <ul>
+                    {% for item in pedido.items.all %}
+                        <li>{{ item.cantidad }} × {{ item.nombre_producto }} — ${{ item.subtotal|floatformat:0 }}</li>
+                    {% endfor %}
+                </ul>
+                <a class="btn btn-primary" href="{% url 'catalogo:catalogo' %}">Volver al catálogo</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

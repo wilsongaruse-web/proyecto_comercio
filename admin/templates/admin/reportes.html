@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes de ventas | Empanadas ED</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="{% url 'gestion_admin:admin_panel' %}" class="logo-button" aria-label="Volver al panel">
+                <img class="logo-image" src="{% static 'ed.jpeg' %}" alt="Logo de Empanadas ED">
+            </a>
+            <h1 class="brand-title">Reportes de ventas</h1>
+            <nav class="site-nav">
+                <a href="{% url 'gestion_admin:admin_panel' %}">Panel</a>
+                <a href="{% url 'gestion_admin:pedidos_admin' %}">Pedidos</a>
+                <a href="{% url 'gestion_admin:logout' %}">Cerrar sesión</a>
+            </nav>
+        </div>
+    </header>
+    <main class="report-page">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="report-heading">
+            <div>
+                <h2>Resumen comparativo</h2>
+                <p>Ventas pagadas de {{ selected_year }} frente al mismo periodo de {{ previous_year }}.</p>
+            </div>
+            <form method="get" class="report-year-filter">
+                <label for="report-year">Año del reporte</label>
+                <select id="report-year" name="year">
+                    {% for year in year_options %}
+                        <option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-primary" type="submit">Ver</button>
+            </form>
+        </div>
+
+        <p class="report-note">
+            Periodo: 1 de enero {{ period_cutoff_label }}. Solo se incluyen pedidos pagados; los pendientes y cancelados no cuentan como ventas.
+        </p>
+
+        <section class="report-kpis" aria-label="Indicadores comparativos">
+            <article class="report-kpi">
+                <span class="report-kpi-label">Ventas {{ selected_year }}</span>
+                <strong>${{ current.total|floatformat:0 }} COP</strong>
+                <span>Anterior: ${{ previous.total|floatformat:0 }} COP</span>
+                <span class="report-growth">{{ revenue_growth }} frente al periodo anterior</span>
+            </article>
+            <article class="report-kpi">
+                <span class="report-kpi-label">Pedidos pagados</span>
+                <strong>{{ current.orders }}</strong>
+                <span>Anterior: {{ previous.orders }}</span>
+                <span class="report-growth">{{ orders_growth }} frente al periodo anterior</span>
+            </article>
+            <article class="report-kpi">
+                <span class="report-kpi-label">Ticket promedio</span>
+                <strong>${{ current.average|floatformat:0 }} COP</strong>
+                <span>Anterior: ${{ previous.average|floatformat:0 }} COP</span>
+            </article>
+            <article class="report-kpi">
+                <span class="report-kpi-label">Unidades vendidas</span>
+                <strong>{{ current.units }}</strong>
+                <span>Anterior: {{ previous.units }}</span>
+            </article>
+        </section>
+
+        <section class="report-panel">
+            <div class="report-panel-heading">
+                <div>
+                    <h3>Ventas por mes</h3>
+                    <p>Comparación de ingresos del año seleccionado con el anterior.</p>
+                </div>
+                <div class="report-legend" aria-label="Leyenda">
+                    <span><i class="report-legend-current"></i>{{ selected_year }}</span>
+                    <span><i class="report-legend-previous"></i>{{ previous_year }}</span>
+                </div>
+            </div>
+            {% if has_sales %}
+                <div class="report-bars">
+                    {% for month in monthly_comparison %}
+                        <div class="report-bar-row">
+                            <strong class="report-bar-label">{{ month.label }}</strong>
+                            <div class="report-bar-pair">
+                                <div class="report-bar-line" aria-label="{{ selected_year }}: ${{ month.current_total|floatformat:0 }}">
+                                    <span class="report-bar-fill report-bar-fill-current" style="width: {{ month.current_width }}%;"></span>
+                                    <span class="report-bar-value">${{ month.current_total|floatformat:0 }}</span>
+                                </div>
+                                <div class="report-bar-line" aria-label="{{ previous_year }}: ${{ month.previous_total|floatformat:0 }}">
+                                    <span class="report-bar-fill report-bar-fill-previous" style="width: {{ month.previous_width }}%;"></span>
+                                    <span class="report-bar-value">${{ month.previous_total|floatformat:0 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="report-empty">Todavía no hay pedidos pagados en estos periodos.</p>
+            {% endif %}
+        </section>
+
+        <div class="report-detail-grid">
+            <section class="report-panel">
+                <h3>Ventas por forma de pago</h3>
+                <p>Ingresos pagados por método en los mismos periodos.</p>
+                {% if payment_comparison %}
+                    {% for method in payment_comparison %}
+                        <div class="report-method">
+                            <strong>{{ method.label }}</strong>
+                            <div class="report-method-bar">
+                                <span class="report-bar-fill report-bar-fill-current" style="width: {{ method.current_width }}%;"></span>
+                            </div>
+                            <span>{{ selected_year }}: ${{ method.current_total|floatformat:0 }}</span>
+                            <div class="report-method-bar">
+                                <span class="report-bar-fill report-bar-fill-previous" style="width: {{ method.previous_width }}%;"></span>
+                            </div>
+                            <span>{{ previous_year }}: ${{ method.previous_total|floatformat:0 }}</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="report-empty">No hay ventas pagadas por método para comparar.</p>
+                {% endif %}
+            </section>
+
+            <section class="report-panel">
+                <h3>Productos más vendidos</h3>
+                <p>Top 5 por ingresos en {{ selected_year }}.</p>
+                {% if top_products %}
+                    <div class="report-table-wrap">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Unidades</th>
+                                    <th>Ingresos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in top_products %}
+                                    <tr>
+                                        <td>{{ product.nombre_producto }}</td>
+                                        <td>{{ product.units }}</td>
+                                        <td>${{ product.revenue|floatformat:0 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="report-empty">No hay productos vendidos en este periodo.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <p><a class="text-link" href="{% url 'gestion_admin:admin_panel' %}">Volver al panel de administración</a></p>
+    </main>
+</body>
+</html>

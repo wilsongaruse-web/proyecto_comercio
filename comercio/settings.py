@@ -11,9 +11,12 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -139,3 +142,29 @@ MAILERS = {
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
+
+WOMPI_PUBLIC_KEY = os.environ.get("WOMPI_PUBLIC_KEY", "")
+WOMPI_PRIVATE_KEY = os.environ.get("WOMPI_PRIVATE_KEY", "")
+WOMPI_INTEGRITY_SECRET = os.environ.get("WOMPI_INTEGRITY_SECRET", "")
+WOMPI_EVENTS_SECRET = os.environ.get("WOMPI_EVENTS_SECRET", "")
+WOMPI_API_BASE_URL = os.environ.get(
+    "WOMPI_API_BASE_URL",
+    "https://sandbox.wompi.co/v1",
+)
+WOMPI_CHECKOUT_URL = "https://checkout.wompi.co/p/"
+
+WHATSAPP_ACCESS_TOKEN = os.environ.get("WHATSAPP_ACCESS_TOKEN", "")
+WHATSAPP_PHONE_NUMBER_ID = os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "")
+WHATSAPP_ADMIN_NUMBER = os.environ.get("WHATSAPP_ADMIN_NUMBER", "")
+WHATSAPP_GRAPH_API_VERSION = os.environ.get(
+    "WHATSAPP_GRAPH_API_VERSION",
+    "v27.0",
+)
+WHATSAPP_ORDER_TEMPLATE = os.environ.get(
+    "WHATSAPP_ORDER_TEMPLATE",
+    "pedido_recibido",
+)
+WHATSAPP_TEMPLATE_LANGUAGE = os.environ.get(
+    "WHATSAPP_TEMPLATE_LANGUAGE",
+    "es_CO",
+)

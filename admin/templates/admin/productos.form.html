@@ -16,8 +16,9 @@
             
             <h1 class="brand-title">Gestión de productos</h1>
             <nav class="site-nav">
+                <a href="{% url 'gestion_admin:admin_panel' %}">Panel administrador</a>
                 <a href="{% url 'gestion_admin:productos_admin' %}">Volver</a>
-                <a href="#">Cerrar sesión</a>
+                <a href="{% url 'gestion_admin:logout' %}">Cerrar sesión</a>
             </nav>
         </div>
     </header>

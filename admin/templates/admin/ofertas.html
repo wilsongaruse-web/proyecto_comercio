@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ titulo }} | Administración</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=popup2">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=popup3">
 </head>
 <body>
      <header class="site-header">
@@ -16,8 +16,8 @@
             
             <h1 class="brand-title">Gestionar Ofertas</h1>
             <nav class="site-nav">
-                <a href="{% url 'gestion_admin:admin_panel' %}">Panel</a>
-                <a href="#">Cerrar sesión</a>
+                <a href="{% url 'gestion_admin:admin_panel' %}">Panel administrador</a>
+                <a href="{% url 'gestion_admin:logout' %}">Cerrar sesión</a>
             </nav>
         </div>
     </header>

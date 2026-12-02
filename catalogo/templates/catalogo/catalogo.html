@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo | Empanadas ED</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=popup2">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=popup3">
 </head>
 <body>
     <header class="site-header">
@@ -15,9 +15,12 @@
             </a>
             <h1 class="brand-title">Empanadas ED</h1>
             <nav class="site-nav">
-                <a href="{% url 'catalogo:catalogo' %}">Ver Carrito</a>
-                <a href="#">Iniciar Sesión</a>
-                <a href="#" class="cta-link">Registrarse</a>
+                <a href="{% url 'catalogo:ver_carrito' %}">Ver Carrito ({{ total_items }})</a>
+                <a href="{% url 'iniciar_sesion' %}">Iniciar Sesión</a>
+                <a href="{% url 'registro' %}" class="cta-link">Registrarse</a>
+                {% if user.is_authenticated and user.is_staff %}
+                    <a href="{% url 'gestion_admin:admin_panel' %}" class="cta-link">Panel administrador</a>
+                {% endif %}
             </nav>
         </div>
     </header>
@@ -70,29 +73,39 @@
                     <h2>Catálogo de Productos</h2>
                     <p>Filtra por categoría, ordena por precio y agrega tus favoritos al carrito.</p>
                 </div>
-                <a href="#" class="btn-carrito" id="carritoButton">
+                <a href="{% url 'catalogo:ver_carrito' %}" class="btn-carrito" id="carritoButton">
                     🛒 Ver Carrito
-                    <span class="carrito-badge" id="carrito-badge">0</span>
+                    <span class="carrito-badge" id="carrito-badge">{{ total_items }}</span>
                 </a>
             </div>
 
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li class="{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
             <a href="{% url 'home' %}" class="btn-volver">← Volver al inicio</a>
 
-            <form id="filterForm" class="catalog-filters">
+            <form id="filterForm" class="catalog-filters" method="get">
                 <div>
                     <label for="categoria">Categoría</label>
                     <select id="categoria" name="categoria">
                         <option value="">Todas</option>
-                        
+                        {% for categoria in categorias %}
+                            <option value="{{ categoria }}" {% if categoria == categoria_seleccionada %}selected{% endif %}>{{ categoria }}</option>
+                        {% endfor %}
                     </select>
                 </div>
                 <div>
                     <label for="sort">Ordenar por</label>
                     <select id="sort" name="sort">
-                        <option value="ofertas">Ofertas primero</option>
-                        <option value="nombre">Nombre A-Z</option>
-                        <option value="precio_asc">Precio: menor a mayor</option>
-                        <option value="precio_desc">Precio: mayor a menor</option>
+                        <option value="ofertas" {% if orden_seleccionado == "ofertas" %}selected{% endif %}>Ofertas primero</option>
+                        <option value="nombre" {% if orden_seleccionado == "nombre" %}selected{% endif %}>Nombre A-Z</option>
+                        <option value="precio_asc" {% if orden_seleccionado == "precio_asc" %}selected{% endif %}>Precio: menor a mayor</option>
+                        <option value="precio_desc" {% if orden_seleccionado == "precio_desc" %}selected{% endif %}>Precio: mayor a menor</option>
                     </select>
                 </div>
                 <div style="display:flex; gap:14px; align-items:flex-end; flex-wrap: wrap;">
@@ -127,12 +140,17 @@
                                 </div>
                             {% endif %}
 
-                            <div class="stock {% if producto.stock <= 5 %}bajo{% endif %}">
-                                Stock disponible: {{ producto.stock }}
+                            <div class="stock {% if producto.disponible_restante <= 5 %}bajo{% endif %}">
+                                Stock disponible: {{ producto.disponible_restante }}
                             </div>
 
                             <div class="card-actions">
-                                <button type="button" class="btn-comprar">Agregar al carrito</button>
+                                <form method="post" action="{% url 'catalogo:agregar_al_carrito' producto.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-comprar" {% if producto.disponible_restante <= 0 %}disabled{% endif %}>
+                                        Agregar al carrito
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </article>
@@ -141,20 +159,6 @@
                 {% endfor %}
             </div>
 
-            <div class="modal" id="cartModal" aria-hidden="true">
-                <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
-                    <button class="modal-close" id="closeCartModal" aria-label="Cerrar carrito">×</button>
-                    <h2 id="cartModalTitle">Tu carrito</h2>
-                    <div id="cartItemsContainer" style="margin-top: 22px;"></div>
-                    <div class="cart-summary">
-                        <p style="margin: 0; font-size: 1rem; color: #333;">Total:&nbsp;<strong id="cartTotal">$0</strong></p>
-                        <div class="cart-actions">
-                            <button type="button" class="btn-volver" id="clearCartButton">Vaciar carrito</button>
-                            <button type="button" class="btn-comprar" id="checkoutButton">Finalizar compra</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </main>
 

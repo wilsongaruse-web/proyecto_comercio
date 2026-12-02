@@ -1,2 +1,8 @@
 __pycache__/
 db.sqlite3
+.env
+.env.*
+!.env.example
+test/
+tests/
+test*.py

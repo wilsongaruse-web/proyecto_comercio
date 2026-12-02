@@ -21,6 +21,8 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('registro/', views.registro, name='registro'),
+    path('iniciar-sesion/', views.iniciar_sesion, name='iniciar_sesion'),
     path('catalogo/', include('catalogo.urls')),
     path('panel-admin/', include('admin.urls', namespace='gestion_admin')),
 ]
