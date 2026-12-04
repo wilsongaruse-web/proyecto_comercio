@@ -4,4 +4,10 @@ from .models import Producto
 class CatalogoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Producto
-        fields = "__all__"
+        fields = [
+            'id',
+            'nombre',
+            'precio',
+            'imagen',
+            'categoria'
+        ]
